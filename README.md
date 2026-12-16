@@ -55,7 +55,10 @@ cd hidden-handwriting
 .venv/bin/python -m hh.cli demo --text "Hello"                 # full pipeline on one synthetic word
 ```
 
-Run tests: `.venv/bin/python -m pytest tests -q`
+Run tests: `.venv/bin/python -m pytest tests -q` (131 tests: pipeline, models, tracker, CLI and
+web backend).
+
+To record and decode from the browser instead of the CLI, see [Web UI](#web-ui-record-in-the-browser).
 
 ## Real capture (authorised self-recording)
 
@@ -74,40 +77,120 @@ Run tests: `.venv/bin/python -m pytest tests -q`
 `record` writes raw JPEG frames to `frames/`, tracks them into `tail.npy`, and creates a
 `labels.txt` template. Ground truth for *reconstruction* (the actual tip trajectory) can be
 obtained like HW-Spy did: scan the written page, skeletonize the strokes, and use those points as
-the target.
+the target. For a browser-based version of the same capture flow with live framing and decoding,
+see [Web UI](#web-ui-record-in-the-browser).
 
 ## Web UI (record in the browser)
 
-A local web frontend records the pen from the user's webcam, uploads the clip to a local FastAPI
-backend, and shows the decoded text together with the pen-tail track, stroke timeline and
-per-character confidences. The frontend lives in its own directory (`frontend/`, React + Vite +
-TypeScript) and only talks to the backend over `/api/*`; the backend lives in `src/hh/web/` and
-imports the same `hh` pipeline the CLI uses. The contract is in [`docs/web.md`](docs/web.md) and
-the chosen design mockup is [`docs/mockups/lab-bench.html`](docs/mockups/lab-bench.html).
+A local web app records the pen from the webcam, uploads the clip to a local FastAPI backend, and
+shows the decoded text together with the pen-tail track, stroke timeline and per-character
+confidences. The repository keeps the two halves separate:
+
+- **`frontend/`** — standalone React 18 + Vite + TypeScript single-page app with no UI or chart
+  libraries (inline SVG / canvas, hand-written CSS). It talks to the backend only over `/api/*`.
+- **`src/hh/web/`** — FastAPI backend inside the `hh` package. It imports the same `hh` pipeline
+  the CLI uses and never imports frontend code.
+
+The binding interface is [`docs/web.md`](docs/web.md) (pipeline rules, HTTP API, module layout);
+the implemented visual design is [`docs/mockups/lab-bench.html`](docs/mockups/lab-bench.html)
+("Lab Bench").
+
+### Run it
 
 ```sh
 .venv/bin/pip install -e ".[web]"            # fastapi, uvicorn, python-multipart
-cd frontend && npm install && npm run build  # -> frontend/dist/
+cd frontend && npm install && npm run build  # -> frontend/dist/ (git-ignored)
 cd .. && .venv/bin/python -m hh.cli serve    # http://127.0.0.1:8000
 ```
 
-- **Capture** — live webcam preview with the framing guide (hand + upper half of the pen only),
-  a live tracker check that marks the pen tail, and 15/30/60 s takes recorded with
-  `MediaRecorder`. The guide is drawn on the preview only and never burned into the clip.
-  `getUserMedia` requires `localhost` or HTTPS.
-- **Processing** — the clip is decoded, tracked, re-timed from the webcam's ~30 fps to the 60 Hz
-  model rate, and passed through `Inferencer`; stage progress is polled from the backend.
-- **Result** — corrected text vs raw model output, per-character confidence strip, the video
-  with the pen-tail trail / reconstructed tip overlay, the stroke-probability timeline, the
-  annotated-MP4 export, and an optional ground-truth label field for collecting real sessions.
-  Takes are saved under `data/capture/web/<session-id>/` (`video.webm`, `tail.npy`, `result.json`,
-  `labels.txt`), which is also useful as a real-recording corpus for future training.
+Then open <http://127.0.0.1:8000> in a browser that can access the camera. Browsers only expose
+`getUserMedia` in a secure context, which includes `http://127.0.0.1` and `localhost`.
 
-For frontend development run `npm run dev` (Vite on :5173, proxies `/api` to the backend on
-:8000) alongside `hh serve`. Web sessions can be opened by deep link: `/?session=<id>`.
+`hh serve` accepts `--host 127.0.0.1 --port 8000 --artifacts artifacts --sessions-dir
+data/capture/web --frontend-dist frontend/dist --device cpu` (the settings can also be overridden
+with `HH_ARTIFACTS`, `HH_SESSIONS_DIR`, `HH_FRONTEND_DIST`, `HH_DEVICE`). The models are loaded
+once at startup; the header shows `Models loaded · cpu · local` when the backend is healthy and
+`Backend offline` otherwise.
 
-As with the CLI, accuracy on real webcam footage is expected to be lower than the synthetic
-benchmark until the models are retrained on real sessions.
+### Screens
+
+| Step | What it does |
+| --- | --- |
+| **01 Capture** | Live webcam preview with a DOM-only framing guide (hand + upper half of the pen only; never burned into the recording), a live pen-tail check (`POST /api/preflight` every ~600 ms marks the tracked tail), camera picker, 15 / 30 / 60 s take length, recording via `MediaRecorder` (VP9 → VP8 → WebM → MP4) with a timer and auto-stop, then a review clip with **Use take — decode this** / **Take again**. The side rail also lists recent takes from disk. |
+| **02 Process** | Polls the session status and renders the stage ledger: decode frames → track pen tail → detect strokes → segment characters → reconstruct & recognise → spell correct. The left column shows the uploaded clip as a still with scan line plus a live stage log. Failures show a readable panel with **Retake**. |
+| **03 Result** | Lab Bench figure page: corrected vs raw serif hero with mean confidence and stats (frames, coverage, chars, runtime); diagnostics notices (low coverage, no segments, low confidence); per-character confidence strip; **Fig. 1** video with a synced canvas overlay (pen-tail trail, current-frame dot, recognised segment label boxes, optional dashed reconstructed tip); **Fig. 2** stroke-probability chart with shaded segment bands and a playhead synced to the video; actions for Copy text, Export annotated MP4, Download diagnostics JSON and Retake; plus an optional **What did you actually write?** ground-truth field. |
+
+URL state is deep-linkable: `/?session=<id>` reopens a take in Process or Result, and the
+parameter is kept in sync as the phase changes.
+
+### How a take is processed
+
+1. **Decode** — the uploaded blob is read with `cv2.VideoCapture`.
+2. **Track + re-time** — the OpenCV tracker returns pen-tail positions per webcam frame. NaN gaps
+   are interpolated and the track is linearly resampled from the webcam's effective frame rate to
+   **exactly 60 Hz** over the wall-clock duration (`n60 = max(2, round(duration_ms / 1000 * 60))`),
+   because the models and segmentation were trained on 60 Hz sequences.
+3. **Infer** — `Inferencer.predict` runs the stroke U-Net, character segmentation, BiLSTM
+   reconstructor and character transformer, reporting per-stage progress; the spell corrector
+   produces the final text.
+4. **Persist** — results are written to the session directory and served back to the page.
+
+### Session storage
+
+Each take lives in `data/capture/web/<session-id>/` (`<session-id>` is `YYYYMMDD-HHMMSS-<6 hex>`):
+
+| File | Written when |
+| --- | --- |
+| `video.webm` (or `.mp4` / `.mov` / `.mkv`) | upload |
+| `meta.json` | upload; `label` updated on label save |
+| `result.json` | processing finishes |
+| `tail.npy` | processing finishes (60 Hz `float32 [n60, 2]` tail) |
+| `thumb.jpg` | processing finishes |
+| `tracked.mp4` | first request of the annotated export |
+| `labels.txt` | ground-truth label saved from the Result screen |
+
+These directories double as a corpus of real recordings for future retraining: the label is stored
+under a `# ground truth label ...` header line. The whole directory is git-ignored.
+
+### HTTP API
+
+All routes live under `/api`; errors use `{"detail": "message"}`.
+
+| Method & path | Purpose |
+| --- | --- |
+| `GET /api/health` | Backend + model status (`ok`, `models`, `device`, paths, version). |
+| `POST /api/preflight` | Single frame (`frame` field) → `{detected, tail}` from the tracker. |
+| `POST /api/sessions` | Multipart `video` + JSON `meta` → `202 {id, status}`, queues the job. |
+| `GET /api/sessions/{id}/status` | Job status plus the six-stage ledger (`pending` / `running` / `done` / `skipped` / `error`, detail, ms). |
+| `GET /api/sessions/{id}/result` | Full result JSON once done (`409` while processing or on failure). |
+| `GET /api/sessions/{id}/media/video` | Uploaded clip (Range-aware, inline `video/webm` or `video/mp4`). |
+| `GET /api/sessions/{id}/media/thumbnail` | `thumb.jpg`. |
+| `GET /api/sessions/{id}/media/tracked.mp4` | Lazily rendered annotated export (pen-tail trail, reconstructed tip, legend strip with raw/corrected text and segment characters). |
+| `GET /api/sessions?limit=20` | Newest-first session summaries for the history rail. |
+| `POST /api/sessions/{id}/label` | Body `{"text": "..."}` (≤ 500 chars, empty clears) → updates `meta.json` and `labels.txt`. |
+
+Heavy work runs in a single background worker thread, so concurrent uploads queue behind one
+another; status reads are lock-protected snapshots. A finished session's status is reconstructed
+from disk after a server restart. When `frontend/dist/index.html` exists it is mounted at `/`
+after the API routes; unknown `/api/*` paths return a JSON 404.
+
+### Frontend development
+
+```sh
+.venv/bin/python -m hh.cli serve --port 8000   # backend with auto-reload off
+cd frontend && npm run dev                     # Vite on http://127.0.0.1:5173, proxies /api -> :8000
+```
+
+`npm run build` runs `tsc --noEmit && vite build` and writes `frontend/dist/` (git-ignored, so a
+fresh clone needs the build step before `hh serve` can host the UI). `npm run preview` serves the
+built bundle without the backend.
+
+### Accuracy caveat
+
+The models were trained on synthetic pen renderings. On real webcam footage accuracy is expected
+to be lower than the synthetic benchmark until the models are retrained on real sessions; the
+Result screen surfaces the same caveat and shows tracker warnings (low coverage, no segments, low
+confidence) next to the output.
 
 ## Layout
 
@@ -120,11 +203,22 @@ src/hh/
   track/                 OpenCV pen-tail tracker
   train/                 training scripts for the three models
   eval/                  metrics + held-out evaluation
-  web/                   FastAPI backend for the web UI (jobs, sessions, pipeline, static hosting)
+  web/                   FastAPI backend for the web UI
+    config.py              Settings (paths, device; HH_* env overrides)
+    store.py               session ids, meta/result/label IO, listing summaries
+    pipeline.py            decode -> track -> 60 Hz resample -> Inferencer; warnings; tracked.mp4
+    jobs.py                single-worker background job table with stage snapshots
+    app.py                 create_app(): /api routes + static frontend hosting
   cli.py                 synth / train / eval / demo / infer / track / record / serve
-frontend/                standalone React + Vite + TypeScript web app (own package.json)
+frontend/                standalone React + Vite + TypeScript app (own package.json)
+  src/screens/             CaptureScreen, ProcessScreen, ResultScreen
+  src/components/          Header, CameraStage, HistoryList, VideoFigure, StrokeChart, ConfidenceStrip
+  src/hooks/useRecorder.ts MediaRecorder wrapper (codec pick, timer, auto-stop, cleanup)
+  src/api.ts, types.ts     typed fetch client mirroring the HTTP API
+  src/styles.css           Lab Bench design tokens and layout
 docs/web.md              web architecture + HTTP API contract
 docs/mockups/            static design mockups (lab-bench.html is the implemented design)
+tests/                   pipeline, models, tracker, CLI and web backend (test_web_pipeline / test_web_api)
 ```
 
 ## Coordinate conventions
@@ -183,8 +277,9 @@ video → `hh.track.pen_tail.track_frames` → inference); control its size with
 
 ## What is real and what is not (synthetic bootstrap)
 
-- **Real:** tracking, segmentation, reconstruction, classification, decoding, evaluation code paths
-  and the CLI all run end-to-end.
+- **Real:** tracking, segmentation, reconstruction, classification, decoding and evaluation code
+  paths, the CLI and the web UI (browser recording → local backend → result page) all run
+  end-to-end.
 - **Synthetic:** training data comes from DejaVu glyph contours rendered with a jittered stroke
   simulator and a pinhole rigid-pen model. It will not transfer to real handwriting without
   recording real sessions. The synthetic benchmark measures whether the architecture and code are
