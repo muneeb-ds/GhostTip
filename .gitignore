@@ -7,3 +7,8 @@ __pycache__/
 
 # raw self-recorded capture sessions (frames, labels, tracks)
 data/capture/
+
+# editable-install metadata
+*.egg-info/
+build/
+dist/
