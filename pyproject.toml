@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hidden-handwriting"
+version = "0.1.0"
+description = "Open-source pen-tail handwriting inference (HW-Spy-style research prototype)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "torch>=2.2",
+    "matplotlib>=3.7",
+    "opencv-python-headless>=4.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,235 @@
+{
+  "stroke_val_f1": 0.9499406075004242,
+  "stroke_val_tp_fp_fn": [
+    5598,
+    327,
+    263
+  ],
+  "recon_val_mse": 3.17345071267693e-07,
+  "isolated_clf_acc_gt_tip": 0.8962962962962963,
+  "isolated_clf_acc_recon_tip": 0.737037037037037,
+  "e2e_n_words": 48,
+  "e2e_cer_raw": 0.364587148962149,
+  "e2e_cer_corrected": 0.33467643467643465,
+  "e2e_exact_word_acc_raw": 0.16666666666666666,
+  "e2e_exact_word_acc_corrected": 0.2916666666666667,
+  "e2e_mean_segment_char_ratio": 1.0007084350834352,
+  "video_n_words": 12,
+  "video_cer_raw": 0.46084656084656084,
+  "video_exact_word_acc_corrected": 0.16666666666666666,
+  "video_examples": [
+    {
+      "truth": "would",
+      "raw": "WoUJd",
+      "corrected": "would",
+      "segments": 5
+    },
+    {
+      "truth": "start",
+      "raw": "rtart",
+      "corrected": "start",
+      "segments": 5
+    },
+    {
+      "truth": "easy",
+      "raw": "eaa",
+      "corrected": "ea",
+      "segments": 3
+    },
+    {
+      "truth": "door",
+      "raw": "d0&r",
+      "corrected": "daer",
+      "segments": 4
+    },
+    {
+      "truth": "ticket",
+      "raw": "ficEnet",
+      "corrected": "fient",
+      "segments": 7
+    },
+    {
+      "truth": "along",
+      "raw": "Rlong",
+      "corrected": "Rong",
+      "segments": 5
+    }
+  ],
+  "examples": [
+    {
+      "truth": "would",
+      "raw": "woUJd",
+      "corrected": "would",
+      "segments": 5,
+      "n_chars": 5
+    },
+    {
+      "truth": "start",
+      "raw": "stgft",
+      "corrected": "scuft",
+      "segments": 5,
+      "n_chars": 5
+    },
+    {
+      "truth": "easy",
+      "raw": "e6ny",
+      "corrected": "easy",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "door",
+      "raw": "do&r",
+      "corrected": "doer",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "ticket",
+      "raw": "ficKet",
+      "corrected": "picket",
+      "segments": 6,
+      "n_chars": 6
+    },
+    {
+      "truth": "along",
+      "raw": "Rlohg",
+      "corrected": "Rog",
+      "segments": 5,
+      "n_chars": 5
+    },
+    {
+      "truth": "time",
+      "raw": "ttme",
+      "corrected": "tame",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "561068874",
+      "raw": "561066d%TA",
+      "corrected": "561066d%TA",
+      "segments": 10,
+      "n_chars": 9
+    },
+    {
+      "truth": "293951413",
+      "raw": "2939X1413",
+      "corrected": "2939X1413",
+      "segments": 9,
+      "n_chars": 9
+    },
+    {
+      "truth": "spring",
+      "raw": "cpring",
+      "corrected": "coring",
+      "segments": 6,
+      "n_chars": 6
+    },
+    {
+      "truth": "morning",
+      "raw": "morning",
+      "corrected": "morning",
+      "segments": 7,
+      "n_chars": 7
+    },
+    {
+      "truth": "spoon",
+      "raw": "cpgtOc",
+      "corrected": "cpgtOc",
+      "segments": 6,
+      "n_chars": 5
+    },
+    {
+      "truth": "get",
+      "raw": "get",
+      "corrected": "get",
+      "segments": 3,
+      "n_chars": 3
+    },
+    {
+      "truth": "while",
+      "raw": "MhiJe",
+      "corrected": "maine",
+      "segments": 5,
+      "n_chars": 5
+    },
+    {
+      "truth": "language",
+      "raw": "language",
+      "corrected": "language",
+      "segments": 8,
+      "n_chars": 8
+    },
+    {
+      "truth": "tire",
+      "raw": "tire",
+      "corrected": "tire",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "1971-12-07",
+      "raw": "19T1o12-t7",
+      "corrected": "19T1o12-t7",
+      "segments": 10,
+      "n_chars": 10
+    },
+    {
+      "truth": "memo",
+      "raw": "mem0",
+      "corrected": "mem",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "write",
+      "raw": "write",
+      "corrected": "write",
+      "segments": 5,
+      "n_chars": 5
+    },
+    {
+      "truth": "cry",
+      "raw": "sxy",
+      "corrected": "say",
+      "segments": 3,
+      "n_chars": 3
+    },
+    {
+      "truth": "parent",
+      "raw": "pafent",
+      "corrected": "pament",
+      "segments": 6,
+      "n_chars": 6
+    },
+    {
+      "truth": "off",
+      "raw": "off",
+      "corrected": "off",
+      "segments": 3,
+      "n_chars": 3
+    },
+    {
+      "truth": "slow",
+      "raw": "fI0w",
+      "corrected": "fiar",
+      "segments": 4,
+      "n_chars": 4
+    },
+    {
+      "truth": "may",
+      "raw": "may",
+      "corrected": "may",
+      "segments": 3,
+      "n_chars": 3
+    },
+    {
+      "truth": "she",
+      "raw": "She",
+      "corrected": "She",
+      "segments": 3,
+      "n_chars": 3
+    }
+  ]
+}

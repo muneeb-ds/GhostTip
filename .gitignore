@@ -1,0 +1,9 @@
+# local environment / caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# raw self-recorded capture sessions (frames, labels, tracks)
+data/capture/
