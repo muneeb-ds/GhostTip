@@ -1,6 +1,7 @@
 """End-to-end decoding: pen-tail track -> stroke probs -> segmentation -> reconstruction -> characters."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -43,6 +44,10 @@ def fill_nans(tail: np.ndarray) -> np.ndarray:
     return tail
 
 
+def _noop_progress(stage: str, info: dict) -> None:
+    """Default no-op progress callback (keeps ``predict`` signature stable)."""
+
+
 @dataclass
 class Prediction:
     raw_text: str
@@ -52,6 +57,9 @@ class Prediction:
     segments: list[tuple[int, int]]
     stroke_prob: np.ndarray
     tip: np.ndarray
+    # Camera-frame reconstructed tip [T, 2], NaN outside segments. The ``tip``
+    # field above stays the 20x20 character-box trajectory (unchanged).
+    tip_frame: np.ndarray | None = None
 
 
 class Inferencer:
@@ -90,16 +98,28 @@ class Inferencer:
         return cls(stroke, recon, clf, device=device, corrector=corrector)
 
     @torch.no_grad()
-    def predict(self, tail: np.ndarray, *, spell: bool = True, segments: list[tuple[int, int]] | None = None) -> Prediction:
+    def predict(
+        self,
+        tail: np.ndarray,
+        *,
+        spell: bool = True,
+        segments: list[tuple[int, int]] | None = None,
+        progress: Callable[[str, dict], None] | None = None,
+    ) -> Prediction:
+        if progress is None:
+            progress = _noop_progress
         tail = fill_nans(tail)
         x = torch.from_numpy(motion_features(tail))[None].to(self.device)
         stroke_prob = torch.sigmoid(self.stroke_model(x))[0].cpu().numpy()
+        progress("stroke", {"steps": len(tail), "pen_down_frac": float(np.mean(stroke_prob > 0.5))})
         if segments is None:
             segments = segment_characters(tail, stroke_prob)
+        progress("segment", {"count": len(segments), "segments": segments})
 
         labels: list[int] = []
         probs: list[float] = []
         full_tip = np.full((len(tail), 2), np.nan, dtype=np.float32)
+        full_tip_frame = np.full((len(tail), 2), np.nan, dtype=np.float32)
         for s, e in segments:
             # Tail coordinates are absolute (camera frame), so a segment needs no re-fitting:
             # resample to the training length, reconstruct the hidden tip in the same frame,
@@ -116,12 +136,15 @@ class Inferencer:
             labels.append(int(idx.item()))
             probs.append(float(conf.item()))
             full_tip[s:e] = resample_sequence(tip_norm, e - s)
+            full_tip_frame[s:e] = resample_sequence(tip_pred, e - s)
 
         raw = "".join(CHARSET[i] for i in labels)
         if spell and self.corrector is not None and raw:
             text = self.corrector.correct(raw)
         else:
             text = raw
+        progress("recognise", {"count": len(labels), "mean_confidence": float(np.mean(probs)) if probs else 0.0})
+        progress("spell", {"raw": raw, "corrected": text})
         return Prediction(
             raw_text=raw,
             text=text,
@@ -130,4 +153,5 @@ class Inferencer:
             segments=[(int(s), int(e)) for s, e in segments],
             stroke_prob=stroke_prob,
             tip=full_tip,
+            tip_frame=full_tip_frame,
         )

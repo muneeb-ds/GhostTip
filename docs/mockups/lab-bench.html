@@ -1,0 +1,279 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Mockup A — Lab Bench</title>
+<style>
+:root{--paper:#F4F1EA;--ink:#15191E;--mut:#6A6F77;--rule:#D9D3C5;--blue:#1F4FD8;--red:#C4432B;--green:#2E7D4F;--card:#FBF9F4}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 36px;border-bottom:1px solid var(--ink);gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:14px}
+.brand b{font-size:18px;letter-spacing:.02em}
+.brand span{font:10px/1 "SF Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+nav{display:flex;border:1px solid var(--ink)}
+nav button{appearance:none;background:none;border:0;border-right:1px solid var(--ink);padding:7px 16px;font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+nav button:last-child{border-right:0}nav button.on{background:var(--ink);color:var(--paper)}
+.hstatus{font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:0}
+main{max-width:1320px;margin:0 auto;padding:28px 36px 40px}
+section{display:none}section.on{display:block}
+.kicker{font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.kicker:before{content:"";width:22px;height:1px;background:var(--ink)}
+h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:500;font-size:34px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.lede{color:var(--mut);margin:0 0 22px;max-width:46ch;font-size:14px}
+.grid-cap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;border:1px solid var(--ink);background:#b9c0c5;overflow:hidden}
+.stage .cam{position:absolute;inset:0}.stage .cam svg{width:100%;height:100%;display:block}
+.guide{position:absolute;left:5%;top:5%;width:90%;height:57%;border:1.5px dashed rgba(255,255,255,.9);box-shadow:0 0 0 999px rgba(15,19,23,.20)}
+.guide b{position:absolute;left:10px;top:8px;font:9px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.14em;background:rgba(15,19,23,.82);color:#fff;padding:5px 8px}
+.guide i{position:absolute;width:14px;height:14px;border:2px solid #fff}
+.guide i:nth-child(2){left:-2px;top:-2px;border-right:0;border-bottom:0}.guide i:nth-child(3){right:-2px;top:-2px;border-left:0;border-bottom:0}
+.guide i:nth-child(4){left:-2px;bottom:-2px;border-right:0;border-top:0}.guide i:nth-child(5){right:-2px;bottom:-2px;border-left:0;border-top:0}
+.taildot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(196,67,43,.28),0 0 0 1.5px #fff}
+.taildot:after{content:"tail · 0.412, 0.208";position:absolute;left:18px;top:-2px;white-space:nowrap;font:9px/1 "SF Mono",ui-monospace,monospace;background:var(--ink);color:#fff;padding:3px 6px}
+.stage .rec{position:absolute;left:16px;bottom:14px;display:flex;gap:8px;align-items:center;font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;background:var(--ink);color:#fff;padding:7px 11px}
+.stage .rec u{width:9px;height:9px;background:var(--red);border-radius:50%;display:inline-block}
+.stage .res{position:absolute;right:16px;bottom:14px;font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.1em;background:rgba(255,255,255,.9);padding:6px 9px;color:var(--ink)}
+.figcap{font:10px/1.5 "SF Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--mut);margin-top:10px;text-transform:uppercase}
+.side{border-top:1px solid var(--ink);padding-top:16px}
+.side section{display:block}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.srow span{color:var(--mut)}
+.srow b{font-weight:500}
+.pick{display:flex;border:1px solid var(--ink)}
+.pick button{flex:1;appearance:none;background:none;border:0;border-right:1px solid var(--ink);padding:8px 0;font:11px/1 "SF Mono",ui-monospace,monospace;cursor:pointer;color:var(--ink)}
+.pick button:last-child{border-right:0}.pick button.on{background:var(--ink);color:var(--paper)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--ink);padding:14px 16px;font:11px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;margin-top:18px;background:var(--ink);color:var(--paper)}
+.btn.ghost{background:none;color:var(--ink);margin-top:8px;border-color:var(--rule)}
+.btn u{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:13.5px}
+.steps li:before{content:"0" counter(s);font:10px/1.7 "SF Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.1em}
+.steps li b{display:block;font-weight:600}
+.steps li span{color:var(--mut);display:block}
+.note{font-size:12px;color:var(--mut);margin-top:16px;line-height:1.5}
+/* process */
+.grid-proc{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:start}
+.still{position:relative;aspect-ratio:16/9;border:1px solid var(--ink);overflow:hidden;background:#b9c0c5}
+.still .cam{position:absolute;inset:0}.still .cam svg{width:100%;height:100%;display:block}
+.still .scan{position:absolute;left:0;right:0;top:42%;height:2px;background:var(--red);box-shadow:0 0 14px 2px rgba(196,67,43,.7)}
+.still .vf{position:absolute;left:0;top:0;bottom:0;width:38%;background:rgba(21,25,30,.28);border-right:1px solid rgba(255,255,255,.6)}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font:11px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.bar{height:3px;background:var(--rule);margin-bottom:22px;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;width:66.6%;background:var(--blue)}
+.ledger{border-top:1px solid var(--ink)}
+.led{display:grid;grid-template-columns:26px 210px minmax(0,1fr) 54px;gap:12px;align-items:baseline;padding:13px 10px 13px 8px;border-bottom:1px solid var(--rule);font-size:13px}
+.led .n{font:10px/1.5 "SF Mono",ui-monospace,monospace;color:var(--mut)}
+.led .nm{font-family:"Iowan Old Style",Georgia,serif;font-size:17px}
+.led .dt{color:var(--mut);font:11px/1.5 "SF Mono",ui-monospace,monospace}
+.led .tm{text-align:right;font:11px/1.5 "SF Mono",ui-monospace,monospace;color:var(--mut)}
+.led.run{background:#EAF0FF;box-shadow:inset 3px 0 0 var(--blue)}
+.led.run .nm{font-weight:600}
+.led.pend .nm,.led.pend .dt{opacity:.45}
+.ok{color:var(--green)}
+.spin{display:inline-block;width:9px;height:9px;border:1.5px solid var(--blue);border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-1px;margin-right:4px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.proc-actions{display:flex;gap:10px;margin-top:22px;align-items:center}
+.linkbtn{background:none;border:0;border-bottom:1px solid var(--ink);font:10px/1.6 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:0 0 2px;cursor:pointer;color:var(--ink);text-decoration:none}
+/* result */
+.res-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--ink)}
+.rk{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.rk .kicker{margin:0}
+.toggle{display:flex;border:1px solid var(--ink)}
+.toggle button{appearance:none;background:none;border:0;padding:5px 12px;font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.toggle button+button{border-left:1px solid var(--ink)}.toggle button.on{background:var(--ink);color:var(--paper)}
+.hero{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:clamp(54px,7.5vw,96px);line-height:.98;letter-spacing:.01em;margin:4px 0 4px;font-weight:500;word-break:break-word}
+.hero small{font-size:.32em;letter-spacing:.14em;color:var(--red);vertical-align:middle;margin-left:14px;font-family:"SF Mono",ui-monospace,monospace}
+.subraw{font:12px/1 "SF Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.06em}
+.subraw b{color:var(--ink);font-weight:500}
+.stats{display:flex;gap:0;border:1px solid var(--ink)}
+.stat{padding:12px 18px;border-right:1px solid var(--ink);min-width:96px}
+.stat:last-child{border-right:0}
+.stat em{display:block;font:9px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-style:normal;margin-bottom:7px}
+.stat b{font-family:"Iowan Old Style",Georgia,serif;font-size:26px;font-weight:500;line-height:1}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--ink)}
+.cell{padding:14px 16px 16px;border-right:1px solid var(--rule)}
+.cell:last-child{border-right:0}
+.cell .ch{font-family:"Iowan Old Style",Georgia,serif;font-size:34px;line-height:1;display:flex;justify-content:space-between;align-items:baseline}
+.cell .ch small{font:10px/1 "SF Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.04em}
+.cell .cbar{height:3px;background:var(--rule);margin:12px 0 7px;position:relative}.cell .cbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.cell.low .cbar i{background:var(--red)}
+.cell .lab{font:9px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.figs{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;margin-top:28px;align-items:start}
+.fig .cam-wrap{position:relative;aspect-ratio:16/9;border:1px solid var(--ink);overflow:hidden;background:#b9c0c5}
+.fig .cam-wrap .cam{position:absolute;inset:0}.fig .cam-wrap svg{width:100%;height:100%;position:absolute;inset:0}
+.ov{position:absolute;inset:0;width:100%;height:100%}
+.chart{position:relative;border:1px solid var(--ink);background:var(--card);padding:0}
+.chart svg{display:block;width:100%;height:150px}
+.chart .bands i{position:absolute;top:0;bottom:0;background:rgba(31,79,216,.10);border-left:1px solid rgba(31,79,216,.5);border-right:1px solid rgba(31,79,216,.5)}
+.chart .blab{display:flex;justify-content:space-between;padding:7px 10px;border-top:1px solid var(--rule);font:9px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.axes{display:flex;justify-content:space-between;font:9px/1 "SF Mono",ui-monospace,monospace;color:var(--mut);padding:6px 2px 0;letter-spacing:.06em}
+.foot{display:flex;justify-content:space-between;gap:20px;margin-top:26px;padding-top:14px;border-top:1px solid var(--rule);font-size:12px;color:var(--mut);flex-wrap:wrap}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.act{border:1px solid var(--ink);background:none;color:var(--ink);padding:9px 14px;font:10px/1 "SF Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.act.solid{background:var(--ink);color:var(--paper)}
+@media(max-width:980px){.grid-cap,.grid-proc,.figs{grid-template-columns:1fr}.res-head{grid-template-columns:1fr}.stats{width:max-content}}
+@media(max-width:620px){header,main{padding-left:18px;padding-right:18px}.strip{grid-template-columns:repeat(5,minmax(0,1fr))}.led{grid-template-columns:22px 1fr 56px}.led .dt{grid-column:2/4}}
+</style></head><body>
+<header>
+  <div class="brand"><b>GhostTip</b><span>Lab Bench · Mockup A</span></div>
+  <nav id="nav"><button data-s="cap" class="on">01 Capture</button><button data-s="proc">02 Process</button><button data-s="res">03 Result</button></nav>
+  <div class="hstatus"><span class="dot"></span>Models loaded · cpu · local</div>
+</header>
+<main>
+
+<!-- CAPTURE -->
+<div class="scr on" id="s-cap">
+  <div class="grid-cap">
+    <div>
+      <div class="stage">
+        <div class="cam"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bgc0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6dadd"></stop><stop offset="1" stop-color="#b2bac0"></stop></linearGradient><linearGradient id="penc0" x1="0" x2="1"><stop offset="0" stop-color="#1c2025"></stop><stop offset=".45" stop-color="#444c55"></stop><stop offset="1" stop-color="#14171a"></stop></linearGradient><filter id="blc0"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter></defs><rect width="1280" height="720" fill="url(#bgc0)"></rect><ellipse cx="290" cy="110" rx="430" ry="170" fill="#f1f3f5" opacity=".6" filter="url(#blc0)"></ellipse><ellipse cx="1060" cy="660" rx="360" ry="150" fill="#8d979f" opacity=".5" filter="url(#blc0)"></ellipse><g transform="rotate(-16 560 140)"><rect x="538" y="122" width="46" height="560" rx="15" fill="url(#penc0)"></rect><rect x="546" y="128" width="9" height="540" rx="4" fill="#fff" opacity=".16"></rect><rect x="534" y="110" width="54" height="28" rx="10" fill="#3a4047"></rect></g><path d="M450 720 C 450 600 530 550 625 562 C 705 574 740 640 752 720 Z" fill="#d7a688" filter="url(#blc0)" opacity=".92"></path><path d="M535 720 C 535 640 585 606 640 612 C 692 618 704 668 710 720 Z" fill="#c8947a"></path></svg></div>
+        <div class="guide"><b>SAFE ZONE · HAND + UPPER PEN</b><i></i><i></i><i></i><i></i></div>
+        <div class="taildot" style="left:43.7%;top:16.9%"></div>
+        <div class="rec"><u></u>REC 00:07.3</div>
+        <div class="res">1280 × 720 · 30 FPS</div>
+      </div>
+      <div class="figcap">Fig. 0 — Live preview. Guide overlay is not recorded.</div>
+      <div class="figs" style="grid-template-columns:1.1fr .9fr;margin-top:24px">
+        <div>
+          <p class="lede" style="margin-bottom:10px">Keep the hand and the <b>upper half of the pen</b> inside the safe zone. Paper, pen tip and the writing surface stay out of frame.</p>
+          <p class="note" style="margin-top:0">Plain light background, darker pen body. The dot marks the pen tail the tracker is currently following.</p>
+        </div>
+        <div class="chart" style="background:none;border:0">
+          <div class="srow" style="border-top:1px solid var(--ink)"><span>Tracker</span><b><span class="dot"></span>Pen tail locked</b></div>
+          <div class="srow"><span>Tail coordinates</span><b class="mono" style="font-size:11px">0.412 · 0.208</b></div>
+          <div class="srow"><span>Signal</span><b class="mono" style="font-size:11px">98% frames</b></div>
+        </div>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="kicker">Session 004</div>
+      <h2>Record your pen.</h2>
+      <p class="lede">One continuous take. Write naturally for the duration you choose.</p>
+      <div class="srow"><span>Camera</span><b>FaceTime HD Camera</b></div>
+      <div class="srow" style="border-bottom:0;padding-bottom:6px"><span>Take length</span></div>
+      <div class="pick"><button>15 s</button><button class="on">30 s</button><button>60 s</button></div>
+      <button class="btn"><u></u>Start recording</button>
+      <button class="btn ghost">Check framing only</button>
+      <ol class="steps" style="margin-top:22px">
+        <li><div><b>Frame the pen tail</b><span>Hand and upper pen only, inside the box.</span></div></li>
+        <li><div><b>Write for the camera</b><span>Continuous motion, normal pace, no pauses.</span></div></li>
+        <li><div><b>Stop and let it decode</b><span>Processing runs locally — nothing is uploaded.</span></div></li>
+      </ol>
+      <p class="note">Research prototype. Models are trained on synthetic pen renderings and will be less accurate on real footage.</p>
+    </aside>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<div class="scr" id="s-proc">
+  <div class="kicker">Working · Take 01</div>
+  <h2 style="margin-bottom:24px">Processing take 01.</h2>
+  <div class="grid-proc">
+    <div>
+      <div class="still">
+        <div class="cam"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bgc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6dadd"></stop><stop offset="1" stop-color="#b2bac0"></stop></linearGradient><linearGradient id="penc1" x1="0" x2="1"><stop offset="0" stop-color="#1c2025"></stop><stop offset=".45" stop-color="#444c55"></stop><stop offset="1" stop-color="#14171a"></stop></linearGradient><filter id="blc1"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter></defs><rect width="1280" height="720" fill="url(#bgc1)"></rect><ellipse cx="290" cy="110" rx="430" ry="170" fill="#f1f3f5" opacity=".6" filter="url(#blc1)"></ellipse><ellipse cx="1060" cy="660" rx="360" ry="150" fill="#8d979f" opacity=".5" filter="url(#blc1)"></ellipse><g transform="rotate(-16 560 140)"><rect x="538" y="122" width="46" height="560" rx="15" fill="url(#penc1)"></rect><rect x="546" y="128" width="9" height="540" rx="4" fill="#fff" opacity=".16"></rect><rect x="534" y="110" width="54" height="28" rx="10" fill="#3a4047"></rect></g><path d="M450 720 C 450 600 530 550 625 562 C 705 574 740 640 752 720 Z" fill="#d7a688" filter="url(#blc1)" opacity=".92"></path><path d="M535 720 C 535 640 585 606 640 612 C 692 618 704 668 710 720 Z" fill="#c8947a"></path></svg></div>
+        <div class="vf"></div>
+        <div class="scan"></div>
+      </div>
+      <div class="figcap">Take 01 · 00:21.4 · 642 frames · 1280×720 · 30 fps</div>
+      <div class="chart" style="margin-top:22px">
+        <div class="mono" style="padding:10px 12px;font-size:10px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;border-bottom:1px solid var(--rule)">Live stage log</div>
+        <div class="mono" style="padding:12px;font-size:11px;line-height:1.9;color:var(--mut)">
+          <div><span class="ok">✓</span> decoded 642 frames → 21.4 s @ 30 fps</div>
+          <div><span class="ok">✓</span> tracked 631/642 frames → 98.3% coverage</div>
+          <div><span class="ok">✓</span> resampled tail to 60 Hz (1,284 steps)</div>
+          <div><span class="ok">✓</span> stroke U-Net → 1,284 probabilities</div>
+          <div><span class="ok">✓</span> segmented → 5 character ranges</div>
+          <div style="color:var(--blue)"><span class="spin"></span>reconstruct + classify 3 / 5 segments…</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="progress-head"><span>Stage 5 of 6</span><span>Elapsed 00:05.8</span></div>
+      <div class="bar"><i></i></div>
+      <div class="ledger">
+        <div class="led"><span class="n">01</span><span class="nm">Decode frames</span><span class="dt">642 frames · 1280×720 · 30.0 fps effective</span><span class="tm ok">1.1s ✓</span></div>
+        <div class="led"><span class="n">02</span><span class="nm">Track pen tail</span><span class="dt">631 / 642 valid · 98.3% coverage</span><span class="tm ok">4.2s ✓</span></div>
+        <div class="led"><span class="n">03</span><span class="nm">Detect strokes</span><span class="dt">stroke U-Net · 1,284 steps at 60 Hz</span><span class="tm ok">0.4s ✓</span></div>
+        <div class="led"><span class="n">04</span><span class="nm">Segment characters</span><span class="dt">5 character ranges found</span><span class="tm ok">0.05s ✓</span></div>
+        <div class="led run"><span class="n">05</span><span class="nm">Reconstruct &amp; recognise</span><span class="dt">BiLSTM tip + transformer · 3 of 5 segments</span><span class="tm"><span class="spin"></span>0.6s</span></div>
+        <div class="led pend"><span class="n">06</span><span class="nm">Spell correct</span><span class="dt">edit-distance correction over wordlist</span><span class="tm">—</span></div>
+      </div>
+      <div class="proc-actions"><button class="linkbtn" onclick="go('cap')">← Cancel &amp; retake</button><span class="mono" style="font-size:10px;color:var(--mut);letter-spacing:.08em">1 job at a time · CPU</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="scr" id="s-res">
+  <div class="res-head">
+    <div>
+      <div class="rk"><div class="kicker">Decoded text · Take 01</div><div class="toggle"><button class="on">Corrected</button><button>Raw</button></div></div>
+      <div class="hero">would<small>82% conf</small></div>
+      <div class="subraw">raw model output: <b>woUJd</b> · corrected by wordlist: <b>would</b></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><em>Frames</em><b>642</b></div>
+      <div class="stat"><em>Coverage</em><b>98.3%</b></div>
+      <div class="stat"><em>Chars</em><b>5</b></div>
+      <div class="stat"><em>Runtime</em><b>5.9 s</b></div>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="cell"><div class="ch">w<small>0.96</small></div><div class="cbar"><i style="width:96%"></i></div><div class="lab">raw · w</div></div>
+    <div class="cell"><div class="ch">o<small>0.88</small></div><div class="cbar"><i style="width:88%"></i></div><div class="lab">raw · o</div></div>
+    <div class="cell low"><div class="ch">U<small>0.61</small></div><div class="cbar"><i style="width:61%"></i></div><div class="lab">low confidence</div></div>
+    <div class="cell low"><div class="ch">J<small>0.72</small></div><div class="cbar"><i style="width:72%"></i></div><div class="lab">raw · J</div></div>
+    <div class="cell"><div class="ch">d<small>0.93</small></div><div class="cbar"><i style="width:93%"></i></div><div class="lab">raw · d</div></div>
+  </div>
+  <div class="figs">
+    <div class="fig">
+      <div class="camp-wrap cam-wrap">
+        <div class="cam"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bgc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6dadd"></stop><stop offset="1" stop-color="#b2bac0"></stop></linearGradient><linearGradient id="penc2" x1="0" x2="1"><stop offset="0" stop-color="#1c2025"></stop><stop offset=".45" stop-color="#444c55"></stop><stop offset="1" stop-color="#14171a"></stop></linearGradient><filter id="blc2"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter></defs><rect width="1280" height="720" fill="url(#bgc2)"></rect><ellipse cx="290" cy="110" rx="430" ry="170" fill="#f1f3f5" opacity=".6" filter="url(#blc2)"></ellipse><ellipse cx="1060" cy="660" rx="360" ry="150" fill="#8d979f" opacity=".5" filter="url(#blc2)"></ellipse><g transform="rotate(-16 560 140)"><rect x="538" y="122" width="46" height="560" rx="15" fill="url(#penc2)"></rect><rect x="546" y="128" width="9" height="540" rx="4" fill="#fff" opacity=".16"></rect><rect x="534" y="110" width="54" height="28" rx="10" fill="#3a4047"></rect></g><path d="M450 720 C 450 600 530 550 625 562 C 705 574 740 640 752 720 Z" fill="#d7a688" filter="url(#blc2)" opacity=".92"></path><path d="M535 720 C 535 640 585 606 640 612 C 692 618 704 668 710 720 Z" fill="#c8947a"></path></svg></div>
+        <svg class="ov" viewBox="0 0 1280 720" preserveAspectRatio="none">
+          <polyline points="520,150 532,142 548,146 560,165 540,176 528,162 552,150 585,144 600,156 578,172 562,180 590,170 612,150 628,160 604,182 586,192 618,178 640,152 655,168 630,190 612,202 646,184 668,156 684,170 660,188 648,204 680,190 700,160" fill="none" stroke="#C4432B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <circle cx="700" cy="160" r="9" fill="#C4432B" stroke="#fff" stroke-width="2.5"></circle>
+          <g font-family="SF Mono,ui-monospace,monospace" font-size="13" fill="#15191E">
+            <rect x="470" y="222" width="24" height="24" fill="#FBF9F4" stroke="#15191E" stroke-width="1.2"></rect><text x="482" y="239" text-anchor="middle">w</text>
+            <rect x="574" y="222" width="24" height="24" fill="#FBF9F4" stroke="#15191E" stroke-width="1.2"></rect><text x="586" y="239" text-anchor="middle">o</text>
+            <rect x="632" y="222" width="24" height="24" fill="#FBF9F4" stroke="#15191E" stroke-width="1.2"></rect><text x="644" y="239" text-anchor="middle">U</text>
+            <rect x="676" y="222" width="24" height="24" fill="#FBF9F4" stroke="#C4432B" stroke-width="1.2"></rect><text x="688" y="239" text-anchor="middle">J</text>
+            <rect x="718" y="222" width="24" height="24" fill="#FBF9F4" stroke="#C4432B" stroke-width="1.2"></rect><text x="730" y="239" text-anchor="middle">d</text>
+          </g>
+        </svg>
+      </div>
+      <div class="figcap">Fig. 1 — Pen-tail track over the take. Dot = current frame. Boxes = recognised segment labels.</div>
+    </div>
+    <div class="fig">
+      <div class="chart">
+        <svg id="wa" viewBox="0 0 1000 140" preserveAspectRatio="none"><polygon points="0,140 0,132.0 5,132.0 10,132.0 15,132.0 20,132.0 25,132.0 30,132.0 35,132.0 40,132.0 45,132.0 50,130.3 55,117.6 60,87.4 65,54.3 70,32.9 75,23.5 80,20.6 85,20.1 90,20.0 95,20.0 100,20.0 105,20.1 110,20.6 115,23.5 120,32.9 125,54.3 130,87.4 135,117.6 140,130.3 145,132.0 150,132.0 155,132.0 160,132.0 165,132.0 170,132.0 175,132.0 180,132.0 185,132.0 190,132.0 195,132.0 200,132.0 205,132.0 210,132.0 215,130.3 220,117.6 225,87.4 230,54.3 235,32.9 240,23.5 245,20.6 250,20.1 255,20.0 260,20.0 265,20.0 270,20.1 275,20.6 280,23.5 285,32.9 290,54.3 295,87.4 300,117.6 305,130.3 310,132.0 315,132.0 320,132.0 325,132.0 330,132.0 335,132.0 340,132.0 345,132.0 350,132.0 355,132.0 360,132.0 365,132.0 370,132.0 375,131.9 380,129.0 385,110.1 390,73.4 395,41.8 400,26.2 405,21.1 410,20.1 415,20.0 420,20.0 425,20.0 430,20.1 435,21.1 440,26.2 445,41.8 450,73.4 455,110.1 460,129.0 465,131.9 470,132.0 475,132.0 480,132.0 485,132.0 490,132.0 495,132.0 500,132.0 505,132.0 510,132.0 515,132.0 520,132.0 525,132.0 530,132.0 535,132.0 540,130.3 545,117.6 550,87.4 555,54.3 560,32.9 565,23.5 570,20.6 575,20.1 580,20.0 585,20.0 590,20.0 595,20.1 600,20.6 605,23.5 610,32.9 615,54.3 620,87.4 625,117.6 630,130.3 635,132.0 640,132.0 645,132.0 650,132.0 655,132.0 660,132.0 665,132.0 670,132.0 675,132.0 680,132.0 685,132.0 690,132.0 695,132.0 700,132.0 705,132.0 710,130.6 715,120.3 720,93.5 725,60.7 730,37.1 735,25.4 740,21.2 745,20.2 750,20.0 755,20.0 760,20.0 765,20.0 770,20.2 775,21.2 780,25.4 785,37.1 790,60.7 795,93.5 800,120.3 805,130.6 810,132.0 815,132.0 820,132.0 825,132.0 830,132.0 835,132.0 840,132.0 845,132.0 850,132.0 855,132.0 860,132.0 865,132.0 870,132.0 875,132.0 880,132.0 885,132.0 890,132.0 895,132.0 900,132.0 905,132.0 910,132.0 915,132.0 920,132.0 925,132.0 930,132.0 935,132.0 940,132.0 945,132.0 950,132.0 955,132.0 960,132.0 965,132.0 970,132.0 975,132.0 980,132.0 985,132.0 990,132.0 995,132.0 1000,132.0 1000,140" fill="rgba(31,79,216,.16)"></polygon><polyline points="0,132.0 5,132.0 10,132.0 15,132.0 20,132.0 25,132.0 30,132.0 35,132.0 40,132.0 45,132.0 50,130.3 55,117.6 60,87.4 65,54.3 70,32.9 75,23.5 80,20.6 85,20.1 90,20.0 95,20.0 100,20.0 105,20.1 110,20.6 115,23.5 120,32.9 125,54.3 130,87.4 135,117.6 140,130.3 145,132.0 150,132.0 155,132.0 160,132.0 165,132.0 170,132.0 175,132.0 180,132.0 185,132.0 190,132.0 195,132.0 200,132.0 205,132.0 210,132.0 215,130.3 220,117.6 225,87.4 230,54.3 235,32.9 240,23.5 245,20.6 250,20.1 255,20.0 260,20.0 265,20.0 270,20.1 275,20.6 280,23.5 285,32.9 290,54.3 295,87.4 300,117.6 305,130.3 310,132.0 315,132.0 320,132.0 325,132.0 330,132.0 335,132.0 340,132.0 345,132.0 350,132.0 355,132.0 360,132.0 365,132.0 370,132.0 375,131.9 380,129.0 385,110.1 390,73.4 395,41.8 400,26.2 405,21.1 410,20.1 415,20.0 420,20.0 425,20.0 430,20.1 435,21.1 440,26.2 445,41.8 450,73.4 455,110.1 460,129.0 465,131.9 470,132.0 475,132.0 480,132.0 485,132.0 490,132.0 495,132.0 500,132.0 505,132.0 510,132.0 515,132.0 520,132.0 525,132.0 530,132.0 535,132.0 540,130.3 545,117.6 550,87.4 555,54.3 560,32.9 565,23.5 570,20.6 575,20.1 580,20.0 585,20.0 590,20.0 595,20.1 600,20.6 605,23.5 610,32.9 615,54.3 620,87.4 625,117.6 630,130.3 635,132.0 640,132.0 645,132.0 650,132.0 655,132.0 660,132.0 665,132.0 670,132.0 675,132.0 680,132.0 685,132.0 690,132.0 695,132.0 700,132.0 705,132.0 710,130.6 715,120.3 720,93.5 725,60.7 730,37.1 735,25.4 740,21.2 745,20.2 750,20.0 755,20.0 760,20.0 765,20.0 770,20.2 775,21.2 780,25.4 785,37.1 790,60.7 795,93.5 800,120.3 805,130.6 810,132.0 815,132.0 820,132.0 825,132.0 830,132.0 835,132.0 840,132.0 845,132.0 850,132.0 855,132.0 860,132.0 865,132.0 870,132.0 875,132.0 880,132.0 885,132.0 890,132.0 895,132.0 900,132.0 905,132.0 910,132.0 915,132.0 920,132.0 925,132.0 930,132.0 935,132.0 940,132.0 945,132.0 950,132.0 955,132.0 960,132.0 965,132.0 970,132.0 975,132.0 980,132.0 985,132.0 990,132.0 995,132.0 1000,132.0" fill="none" stroke="#1F4FD8" stroke-width="2.5" vector-effect="non-scaling-stroke"></polyline></svg>
+        <div class="bands" style="position:absolute;left:0;right:0;top:0;height:150px;pointer-events:none">
+          <i style="left:4%;width:11%"></i><i style="left:20.5%;width:11%"></i><i style="left:37%;width:10%"></i><i style="left:53%;width:11%"></i><i style="left:70%;width:11.5%"></i>
+        </div>
+        <div class="blab"><span>stroke probability · pen on paper</span><span>1,284 steps @ 60 Hz</span></div>
+      </div>
+      <div class="axes"><span>0.0 s</span><span>7.1 s</span><span>14.3 s</span><span>21.4 s</span></div>
+      <div class="figcap">Fig. 2 — Stroke U-Net output with five segmented character ranges shaded.</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="acts">
+      <button class="act solid">Copy text</button>
+      <button class="act">Export annotated video</button>
+      <button class="act">Download diagnostics (.json)</button>
+      <button class="act">Retake</button>
+    </div>
+    <div style="max-width:46ch">Synthetic-trained prototype — real-handwriting accuracy is expected to be lower than held-out benchmark scores. Saved locally to <span class="mono">data/capture/web/</span>.</div>
+  </div>
+</div>
+</main>
+<script>
+function cam(p){return '<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg'+p+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6dadd"/><stop offset="1" stop-color="#b2bac0"/></linearGradient><linearGradient id="pen'+p+'" x1="0" x2="1"><stop offset="0" stop-color="#1c2025"/><stop offset=".45" stop-color="#444c55"/><stop offset="1" stop-color="#14171a"/></linearGradient><filter id="bl'+p+'"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="1280" height="720" fill="url(#bg'+p+')"/><ellipse cx="290" cy="110" rx="430" ry="170" fill="#f1f3f5" opacity=".6" filter="url(#bl'+p+')"/><ellipse cx="1060" cy="660" rx="360" ry="150" fill="#8d979f" opacity=".5" filter="url(#bl'+p+')"/><g transform="rotate(-16 560 140)"><rect x="538" y="122" width="46" height="560" rx="15" fill="url(#pen'+p+')"/><rect x="546" y="128" width="9" height="540" rx="4" fill="#fff" opacity=".16"/><rect x="534" y="110" width="54" height="28" rx="10" fill="#3a4047"/></g><path d="M450 720 C 450 600 530 550 625 562 C 705 574 740 640 752 720 Z" fill="#d7a688" filter="url(#bl'+p+')" opacity=".92"/><path d="M535 720 C 535 640 585 606 640 612 C 692 618 704 668 710 720 Z" fill="#c8947a"/></svg>'}
+document.querySelectorAll('.cam').forEach(function(el,i){el.innerHTML=cam('c'+i)});
+function wave(el,peaks,fill,stroke){var w=1000,h=140,pts=[];for(var x=0;x<=w;x+=5){var p=0;peaks.forEach(function(pk){var c=(pk[0]+pk[1])/2,hw=(pk[1]-pk[0])/2,d=Math.abs(x-c)/hw;if(d<1.2){p=Math.max(p,Math.exp(-Math.pow(d*1.55,6)))}});pts.push(x+','+(h-8-p*(h-28)).toFixed(1))}el.innerHTML='<polygon points="0,140 '+pts.join(' ')+' 1000,140" fill="'+fill+'"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+stroke+'" stroke-width="2.5" vector-effect="non-scaling-stroke"/>'}
+wave(document.getElementById('wa'),[[40,150],[205,315],[370,470],[530,640],[700,815]],'rgba(31,79,216,.16)','#1F4FD8');
+function go(s){document.querySelectorAll('.scr').forEach(function(e){e.classList.remove('on')});document.getElementById('s-'+s).classList.add('on');document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-s')===s)});window.scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){go(b.getAttribute('data-s'))}});
+document.querySelectorAll('.toggle button').forEach(function(b){b.onclick=function(){b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+document.querySelectorAll('.pick button').forEach(function(b){b.onclick=function(){b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
+</script>
+</body></html>

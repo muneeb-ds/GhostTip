@@ -12,3 +12,8 @@ data/capture/
 *.egg-info/
 build/
 dist/
+
+# web frontend (standalone node app)
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo

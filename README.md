@@ -76,6 +76,39 @@ Run tests: `.venv/bin/python -m pytest tests -q`
 obtained like HW-Spy did: scan the written page, skeletonize the strokes, and use those points as
 the target.
 
+## Web UI (record in the browser)
+
+A local web frontend records the pen from the user's webcam, uploads the clip to a local FastAPI
+backend, and shows the decoded text together with the pen-tail track, stroke timeline and
+per-character confidences. The frontend lives in its own directory (`frontend/`, React + Vite +
+TypeScript) and only talks to the backend over `/api/*`; the backend lives in `src/hh/web/` and
+imports the same `hh` pipeline the CLI uses. The contract is in [`docs/web.md`](docs/web.md) and
+the chosen design mockup is [`docs/mockups/lab-bench.html`](docs/mockups/lab-bench.html).
+
+```sh
+.venv/bin/pip install -e ".[web]"            # fastapi, uvicorn, python-multipart
+cd frontend && npm install && npm run build  # -> frontend/dist/
+cd .. && .venv/bin/python -m hh.cli serve    # http://127.0.0.1:8000
+```
+
+- **Capture** — live webcam preview with the framing guide (hand + upper half of the pen only),
+  a live tracker check that marks the pen tail, and 15/30/60 s takes recorded with
+  `MediaRecorder`. The guide is drawn on the preview only and never burned into the clip.
+  `getUserMedia` requires `localhost` or HTTPS.
+- **Processing** — the clip is decoded, tracked, re-timed from the webcam's ~30 fps to the 60 Hz
+  model rate, and passed through `Inferencer`; stage progress is polled from the backend.
+- **Result** — corrected text vs raw model output, per-character confidence strip, the video
+  with the pen-tail trail / reconstructed tip overlay, the stroke-probability timeline, the
+  annotated-MP4 export, and an optional ground-truth label field for collecting real sessions.
+  Takes are saved under `data/capture/web/<session-id>/` (`video.webm`, `tail.npy`, `result.json`,
+  `labels.txt`), which is also useful as a real-recording corpus for future training.
+
+For frontend development run `npm run dev` (Vite on :5173, proxies `/api` to the backend on
+:8000) alongside `hh serve`. Web sessions can be opened by deep link: `/?session=<id>`.
+
+As with the CLI, accuracy on real webcam footage is expected to be lower than the synthetic
+benchmark until the models are retrained on real sessions.
+
 ## Layout
 
 ```
@@ -87,7 +120,11 @@ src/hh/
   track/                 OpenCV pen-tail tracker
   train/                 training scripts for the three models
   eval/                  metrics + held-out evaluation
-  cli.py                 synth / train / eval / demo / infer / track / record
+  web/                   FastAPI backend for the web UI (jobs, sessions, pipeline, static hosting)
+  cli.py                 synth / train / eval / demo / infer / track / record / serve
+frontend/                standalone React + Vite + TypeScript web app (own package.json)
+docs/web.md              web architecture + HTTP API contract
+docs/mockups/            static design mockups (lab-bench.html is the implemented design)
 ```
 
 ## Coordinate conventions

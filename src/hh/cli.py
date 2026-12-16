@@ -9,6 +9,7 @@ Examples
     python -m hh.cli infer --tail data/capture/tail.npy
     python -m hh.cli track --video data/capture/session/frames --video-out data/capture/tail.npy
     python -m hh.cli record --out data/capture/session --seconds 20
+    python -m hh.cli serve --port 8000
 """
 from __future__ import annotations
 
@@ -233,6 +234,27 @@ def cmd_record(a) -> None:
     )
 
 
+# --------------------------------------------------------------------------- serve
+def cmd_serve(a) -> None:
+    """Launch the local GhostTip web UI (FastAPI + uvicorn)."""
+    try:
+        import uvicorn
+    except ImportError:
+        _log('Web UI dependencies missing. Run: pip install -e ".[web]"')
+        raise SystemExit(1)
+    from .web import Settings, create_app
+
+    settings = Settings(
+        artifacts_dir=a.artifacts,
+        sessions_dir=a.sessions_dir,
+        frontend_dist=a.frontend_dist,
+        device=a.device,
+    )
+    app = create_app(settings)
+    _log(f"[serve] GhostTip web UI on http://{a.host}:{a.port}")
+    uvicorn.run(app, host=a.host, port=a.port)
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="hh", description="hidden-handwriting research prototype")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -295,6 +317,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-display", action="store_true")
     p.add_argument("--no-track", action="store_true")
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("serve", help="run the local GhostTip web UI")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--artifacts", default="artifacts")
+    p.add_argument("--sessions-dir", default="data/capture/web")
+    p.add_argument("--frontend-dist", default="frontend/dist")
+    p.add_argument("--device", default="cpu")
+    p.set_defaults(func=cmd_serve)
     return ap
 
 
