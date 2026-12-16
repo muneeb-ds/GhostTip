@@ -1,4 +1,4 @@
-# hidden-handwriting
+# GhostTip
 
 An open-source research prototype of **pen-tail handwriting inference**: recovering handwritten
 text from video that only shows the upper part of a pen (the pen tail), with the pen tip and the
