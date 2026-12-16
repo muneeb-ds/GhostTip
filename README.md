@@ -35,7 +35,11 @@ character labels + confidences
 raw text / corrected text
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full **training / evaluation / inference** architecture diagram.
+### Architecture
+
+![GhostTip architecture: training, evaluation and inference](docs/architecture.png)
+
+The diagram covers the **training / evaluation / inference** flows. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the details and Mermaid versions (rendered source: [docs/architecture.svg](docs/architecture.svg)).
 
 Matches the HW-Spy decomposition: stroke mask prediction, motion-feature character segmentation,
 LSTM handwriting reconstruction, transformer-based character inference. The default models are
