@@ -35,6 +35,8 @@ character labels + confidences
 raw text / corrected text
 ```
 
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full **training / evaluation / inference** architecture diagram.
+
 Matches the HW-Spy decomposition: stroke mask prediction, motion-feature character segmentation,
 LSTM handwriting reconstruction, transformer-based character inference. The default models are
 small (sub-million parameters) and run on CPU.
